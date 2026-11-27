@@ -1,0 +1,57 @@
+{
+  "1773283603317": {
+    "kind": "area",
+    "query": "Victoria Unida, Collipulli, Chile",
+    "match": "victoria unida"
+  },
+  "1775525882964": {
+    "kind": "area",
+    "query": "Los Confines, Angol, Chile",
+    "match": "los confines"
+  },
+  "1775526178600": {
+    "kind": "address",
+    "query": "Marcela Paz 1437, Collipulli, Chile",
+    "match": "marcela paz 1437"
+  },
+  "1775526438362": {
+    "kind": "address",
+    "query": "Luis Cortés 7, Villa Las Águilas, Collipulli, Chile",
+    "match": "luis cortes n 7"
+  },
+  "1775526657595": {
+    "kind": "area",
+    "query": "Menuco, Collipulli, Chile",
+    "match": "menuco"
+  },
+  "1775526813524": {
+    "kind": "address",
+    "query": "Lynch 642, Collipulli, Chile",
+    "match": "lynch 642"
+  },
+  "1775949023858": {
+    "kind": "area",
+    "query": "Salto Chancagua, Collipulli, Chile",
+    "match": "salto chancagua"
+  },
+  "1776965253686": {
+    "kind": "address",
+    "query": "Cerro 1273, Collipulli, Chile",
+    "match": "cerro 1273"
+  },
+  "1778030038444": {
+    "kind": "area",
+    "query": "Malalche, Cholchol, Chile",
+    "match": "malalche"
+  },
+  "1778812542090": {
+    "kind": "address",
+    "query": "Lautaro 728, Collipulli, Chile",
+    "match": "lautaro 728"
+  },
+  "1784339014155": {
+    "kind": "address",
+    "query": "O’Carrol 548, Collipulli, Chile",
+    "match": "o carrol 548"
+  }
+}

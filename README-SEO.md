@@ -35,3 +35,7 @@ node scripts/test-catalog-filters.cjs
 ```
 
 Las páginas de casas en Collipulli y parcelas en Angol mantienen sus URLs y títulos principales. Sus catálogos aparecen cerca del inicio, seguidos de información específica y preguntas de compradores. El SEO no cambia precios, condiciones comerciales ni disponibilidad en S3.
+
+## Ubicación pública en Google Maps
+
+`property-maps.json` reúne referencias revisadas por ID. Agregar únicamente una dirección ya publicada o un sector/hito público y distinguir `address` de `area`. `match` es una frase en minúsculas sin acentos ni signos, presente en el título, ubicación o descripción públicos; si no coincide, no se muestra el enlace en la ficha actualizada. Después de cambiar una referencia, regenerar las fichas. El enlace abre una búsqueda de Google Maps, no certifica coordenadas ni usa una clave de API.

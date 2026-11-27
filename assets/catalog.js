@@ -42,12 +42,24 @@
     if (!canonicalLink) { canonicalLink = document.createElement('link'); canonicalLink.rel = 'canonical'; document.head.append(canonicalLink); }
     canonicalLink.href = canonical;
   }
+  function mapSection(p) {
+    const location = config.maps?.[String(p.id)];
+    if (!location || !['address','area'].includes(location.kind) || !location.query || !location.match) return '';
+    const evidence = normalized([p.titulo, p.ubicacion, p.descripcion].join(' ')).replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!(' '+evidence+' ').includes(' '+location.match+' ')) return '';
+    const approx = location.kind === 'area';
+    const heading = approx ? 'Ubicación aproximada' : 'Ubicación';
+    const note = approx ? 'El mapa muestra el sector o un punto de referencia, no la entrada a la propiedad. Consulta cómo llegar antes de tu visita.' : 'Busca la dirección publicada. Confirma el punto exacto antes de tu visita.';
+    const href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location.query);
+    return `<section class="mb-6" aria-label="${heading}"><p class="text-sm font-bold text-blue-900 mb-2">${heading}</p><a class="inline-block bg-blue-900 text-white px-5 py-3 rounded-xl font-bold" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Ver en Google Maps</a><p class="text-sm text-gray-700 mt-4">${note}</p></section>`;
+  }
   function detail(p) {
     const gallery = [...new Set([photo(p), ...(p.galeria || []).map(safeURL)])].filter(Boolean);
     return `<article class="bg-white rounded-3xl shadow-md p-5 md:p-8"><p class="text-blue-900 font-bold mb-3">${esc(state(p).toUpperCase())}</p>
       <h1 class="text-3xl md:text-4xl font-black text-blue-900 mb-4">${esc(title(p))}</h1><p class="text-gray-700 mb-3">${esc(p.ubicacion)}</p>
       <p class="text-3xl font-bold text-blue-900 mb-3">${esc(p.precio || 'Consultar precio')}</p><p class="mb-6">${esc(p.dormitorios ?? 'Por confirmar')} dormitorios · ${esc(p.banos ?? 'Por confirmar')} baños</p>
       <a class="inline-block bg-green-700 text-white px-5 py-3 rounded-xl font-bold mb-6" href="${contact(p)}" target="_blank" rel="noopener noreferrer">Consultar disponibilidad por WhatsApp</a>
+      ${mapSection(p)}
       <div class="grid md:grid-cols-2 gap-4 mb-8">${gallery.slice(0,1).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="${esc(title(p))}" width="1000" height="750" fetchpriority="high" decoding="async" class="w-full property-photo rounded-xl"></a>`).join('')}${gallery.length > 1 ? `<details class="md:col-span-2"><summary class="cursor-pointer font-bold text-blue-900 p-4 bg-gray-100 rounded-xl">Ver todas las fotografías (${gallery.length})</summary><div class="grid md:grid-cols-3 gap-4 mt-4">${gallery.slice(1).map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="${esc(title(p))} — fotografía ${i+2}" width="1000" height="750" loading="lazy" decoding="async" class="w-full property-photo rounded-xl"></a>`).join('')}</div></details>` : ''}</div>
       <h2 class="text-2xl font-bold text-blue-900 mb-4">Características de la propiedad</h2><p class="property-description leading-7 text-gray-800">${esc(p.descripcion || 'Consulta los antecedentes de esta propiedad por WhatsApp.')}</p>
       ${(p.videos || []).map(safeURL).filter(Boolean).map(u => `<video controls preload="none" class="w-full rounded-xl mt-6"><source src="${esc(u)}" type="video/mp4">Tu navegador no puede reproducir este video.</video>`).join('')}
