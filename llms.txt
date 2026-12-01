@@ -5,15 +5,14 @@
 ## Información principal
 
 - Sitio oficial: https://propiedadescollipulli.cl/
-- Servicio para propietarios: https://propiedadescollipulli.cl/vender-propiedad-collipulli.html
-- Casas en Collipulli: https://propiedadescollipulli.cl/casas-collipulli.html
-- Contacto por WhatsApp: +56 9 8929 6908
-- Cobertura principal: Collipulli, Victoria, Ercilla, Angol, Renaico y sectores cercanos de Malleco.
 - Propiedades en Collipulli: https://propiedadescollipulli.cl/propiedades-collipulli.html
-- Propiedades en Victoria: https://propiedadescollipulli.cl/propiedades-victoria.html
-- Propiedades en Ercilla: https://propiedadescollipulli.cl/propiedades-ercilla.html
+- Casas en Collipulli: https://propiedadescollipulli.cl/casas-collipulli.html
+- Parcelas en Angol: https://propiedadescollipulli.cl/parcelas-angol.html
 - Propiedades en Angol: https://propiedadescollipulli.cl/propiedades-angol.html
-- Propiedades en Renaico: https://propiedadescollipulli.cl/propiedades-renaico.html
+- Arriendos en Victoria: https://propiedadescollipulli.cl/arriendos-victoria.html
+- Servicio para propietarios: https://propiedadescollipulli.cl/vender-propiedad-collipulli.html
+- Contacto por WhatsApp: +56 9 8929 6908
+- Cobertura geográfica: Collipulli, Angol, Victoria, Ercilla, Renaico y sectores cercanos de Malleco.
 
 ## Servicios
 
