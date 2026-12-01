@@ -5,7 +5,8 @@
   a:focus-visible, button:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
   html { scroll-padding-top: 5rem; }
 }
-.property-description { white-space: pre-line; overflow-wrap: anywhere; }
+.property-description { overflow-wrap: anywhere; }
 .property-photo { aspect-ratio: 4 / 3; object-fit: cover; }
 .catalog-status { font-size: .875rem; color: #4b5563; margin: .5rem 0 1.5rem; }
+.catalog-status[data-offline-notice]::after { content: attr(data-offline-notice); display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }

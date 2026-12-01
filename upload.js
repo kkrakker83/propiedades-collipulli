@@ -297,6 +297,49 @@ function createS3Client(credentials) {
   });
 }
 
+function convertImageToWebP(file, maxWidth = 1600, quality = 0.82) {
+  return new Promise((resolve) => {
+    if (!file || !file.type || !file.type.startsWith("image/") || file.type === "image/webp") {
+      resolve(file);
+      return;
+    }
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          resolve(file);
+          return;
+        }
+        const webpName = file.name.replace(/\.[^.]+$/, "") + ".webp";
+        resolve(new File([blob], webpName, { type: "image/webp" }));
+      }, "image/webp", quality);
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
 function uploadSingleFile(s3, file, key, onProgress) {
   return new Promise((resolve, reject) => {
     const params = {
@@ -686,15 +729,16 @@ async function uploadFiles() {
       setStatus("⏳ Subiendo archivos a S3...", "info");
 
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const safeName = sanitizeFileName(file.name);
+        const originalFile = files[i];
+        const fileToUpload = await convertImageToWebP(originalFile);
+        const safeName = sanitizeFileName(fileToUpload.name);
         const uniqueKey = `${PUBLIC_FOLDER}${baseStamp}_${i + 1}_${safeName}`;
 
-        setStatus(`⏳ Subiendo archivo ${i + 1} de ${files.length}: ${file.name}`, "info");
+        setStatus(`⏳ Subiendo archivo ${i + 1} de ${files.length}: ${fileToUpload.name}`, "info");
 
         const result = await uploadSingleFile(
           s3,
-          file,
+          fileToUpload,
           uniqueKey,
           (percentPerFile) => {
             const overall = Math.round(((i + percentPerFile / 100) / files.length) * 100);
@@ -704,8 +748,8 @@ async function uploadFiles() {
 
         uploadedFiles.push({
           url: result.Location,
-          tipo: file.type.startsWith("video/") ? "video" : "imagen",
-          nombre: file.name
+          tipo: fileToUpload.type.startsWith("video/") ? "video" : "imagen",
+          nombre: originalFile.name
         });
       }
 
