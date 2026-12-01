@@ -53,5 +53,10 @@
     "kind": "address",
     "query": "O’Carrol 548, Collipulli, Chile",
     "match": "o carrol 548"
+  },
+  "1794522377104": {
+    "kind": "area",
+    "query": "Camino a San Andrés, Collipulli, Chile",
+    "match": "san andres"
   }
 }
