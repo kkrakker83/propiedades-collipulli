@@ -20,7 +20,8 @@
   const title = p => config.titles?.[String(p.id)] || p.titulo || 'Propiedad';
   const state = p => p.estado || (p.disponible === false ? 'vendida' : 'disponible');
   const photo = p => safeURL(p.imagenUrl) || (p.galeria || []).map(safeURL).find(Boolean) || '';
-  const contact = p => `https://wa.me/56989296908?text=${encodeURIComponent(`Hola, quiero consultar por ${title(p)}. ${origin}${path(p.id)}`)}`;
+  const canVisit = p => normalized(state(p)) === 'disponible' && p.disponible !== false;
+  const contact = p => `https://wa.me/56989296908?text=${encodeURIComponent(`Hola, quiero ${canVisit(p) ? 'agendar una visita para' : 'consultar por'} ${title(p)}. ${origin}${path(p.id)}`)}`;
 
   function classify(p) {
     const saved = config.facets?.[String(p.id)] || {};
@@ -207,7 +208,7 @@
     <h3 class="text-xl font-bold text-blue-900 mb-2"><a href="${path(p.id)}" class="underline decoration-1 underline-offset-4">${esc(title(p))}</a></h3>
     <p class="text-gray-700 text-sm mb-3">${esc(p.ubicacion)}</p><p class="text-sm mb-3">${esc(formatSpecs(p))}</p>
     <p class="text-2xl font-black text-blue-900 mt-auto">${esc(p.precio || 'Consultar precio')}</p>
-    <div class="flex flex-wrap gap-3 mt-4"><a class="bg-blue-900 text-white px-4 py-2 rounded-lg font-bold" href="${path(p.id)}">Ver ficha</a><a class="bg-green-700 text-white px-4 py-2 rounded-lg font-bold" href="${contact(p)}" target="_blank" rel="noopener noreferrer">Consultar</a></div></div></article>`;
+    <div class="flex flex-wrap gap-3 mt-4"><a class="bg-blue-900 text-white px-4 py-2 rounded-lg font-bold" href="${path(p.id)}">Ver ficha</a><a class="bg-green-700 text-white px-4 py-2 rounded-lg font-bold" href="${contact(p)}" target="_blank" rel="noopener noreferrer">${canVisit(p) ? 'Agendar visita' : 'Consultar disponibilidad'}</a></div></div></article>`;
   };
 
   function updateMeta(p) {
@@ -269,7 +270,7 @@
     return `<article class="bg-white rounded-3xl shadow-md p-5 md:p-8"><p class="text-blue-900 font-bold mb-3">${esc(state(p).toUpperCase())}</p>
       <h1 class="text-3xl md:text-4xl font-black text-blue-900 mb-4">${esc(title(p))}</h1><p class="text-gray-700 mb-3">${esc(p.ubicacion)}</p>
       <p class="text-3xl font-bold text-blue-900 mb-3">${esc(p.precio || 'Consultar precio')}</p><p class="mb-6">${esc(formatSpecs(p))}</p>
-      <a class="inline-block bg-green-700 text-white px-5 py-3 rounded-xl font-bold mb-6" href="${contact(p)}" target="_blank" rel="noopener noreferrer">Consultar disponibilidad por WhatsApp</a>
+      <a class="inline-block bg-green-700 text-white px-5 py-3 rounded-xl font-bold mb-6" href="${contact(p)}" target="_blank" rel="noopener noreferrer">${canVisit(p) ? 'Agendar visita por WhatsApp' : 'Consultar disponibilidad por WhatsApp'}</a>
       ${mapSection(p)}
       <div class="grid md:grid-cols-2 gap-4 mb-8">${gallery.slice(0,1).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${renderPicture(u, `${title(p)}${locLabel} — vista principal`, 'width="1000" height="750" fetchpriority="high" decoding="async" class="w-full property-photo rounded-xl"')}</a>`).join('')}${gallery.length > 1 ? `<details class="md:col-span-2"><summary class="cursor-pointer font-bold text-blue-900 p-4 bg-gray-100 rounded-xl">Ver todas las fotografías (${gallery.length})</summary><div class="grid md:grid-cols-3 gap-4 mt-4">${gallery.slice(1).map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${renderPicture(u, `${title(p)}${locLabel} — foto ${i+2} de ${totalImgs}`, 'width="1000" height="750" loading="lazy" decoding="async" class="w-full property-photo rounded-xl"')}</a>`).join('')}</div></details>` : ''}</div>
       <h2 class="text-2xl font-bold text-blue-900 mb-4">Características de la propiedad</h2><div class="property-description space-y-4">${formatDescriptionHtml(p.descripcion)}</div>
@@ -345,3 +346,4 @@
   }
   refresh();
 })();
+

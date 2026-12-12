@@ -34,20 +34,6 @@ async function render(rows, filter, config={}) {
     fixture(1775526438362,'Proyecto en Villa Las Águilas','Curaco')
   ];
   assert.deepEqual(await render(rows,'casas-collipulli'),[
-    '/propiedades/casa-4-dormitorios-lynch-642-collipulli.html',
-    '/propiedades/casa-esquina-625-m2-galpon-collipulli.html',
-    '/propiedad.html?id=104'
-  ].filter(u=>u.startsWith('/propiedades/')).concat([]).sort().slice(0,2));
-  // With numeric fallback when no slug exists for fixture 104:
-  const casasWith104 = await (async()=>{
-    const c = {innerHTML:'',dataset:{filter:'casas-collipulli'}};
-    const st = statusStub();
-    const s = {textContent:JSON.stringify({ids:rows.map(p=>String(p.id)),slugs,facets,titles})};
-    vm.runInNewContext(source,{document:{getElementById:id=>({'catalog-config':s,'catalog-status':st,'propiedades-container':c}[id]||null)},URL,URLSearchParams,AbortSignal,fetch:async()=>({ok:true,json:async()=>rows})});
-    await new Promise(r=>setImmediate(r));
-    return hrefs(c.innerHTML);
-  })();
-  assert.deepEqual(casasWith104,[
     '/propiedades/104.html',
     '/propiedades/casa-4-dormitorios-lynch-642-collipulli.html',
     '/propiedades/casa-esquina-625-m2-galpon-collipulli.html'
@@ -70,3 +56,4 @@ async function render(rows, filter, config={}) {
   }
   console.log('OK: promotional titles, location, accented terms, property type, sale/rent changes, strict filter fallback and slug URLs.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+

@@ -58,6 +58,14 @@ async function run({detail=false, id='42', missing=false, fail=false, unknown=fa
   let r=await run();
   assert.match(r.content.innerHTML,/href="\/propiedades\/casa-real-collipulli\.html"/);
   assert.match(r.content.innerHTML,/RESERVADA/);
+  const cards = r.content.innerHTML.match(/<article\b[\s\S]*?<\/article>/g);
+  const reserved = cards.find(card => card.includes('RESERVADA'));
+  const available = cards.find(card => card.includes('DISPONIBLE'));
+  assert.match(reserved,/>Consultar disponibilidad<\/a>/);
+  assert.doesNotMatch(reserved,/Agendar visita/);
+  assert.match(decodeURIComponent(reserved),/quiero consultar por Casa/);
+  assert.match(available,/>Agendar visita<\/a>/);
+  assert.match(decodeURIComponent(available),/quiero agendar una visita para Terreno/);
   assert.match(r.content.innerHTML,/2 dormitorios · 1 baño/);
   assert.doesNotMatch(r.content.innerHTML,/1 baños/);
   assert.match(r.content.innerHTML,/Terreno · Superficie: 5\.000 m²/);
@@ -79,6 +87,11 @@ async function run({detail=false, id='42', missing=false, fail=false, unknown=fa
   assert.equal(r.robots.value,'index,follow,max-image-preview:large');
   assert.equal(JSON.parse(r.structured.textContent)['@graph'][0].offers.price, 10000);
 
+  assert.match(r.content.innerHTML,/>Consultar disponibilidad por WhatsApp<\/a>/);
+  r=await run({detail:true,id:'88'});
+  assert.match(r.content.innerHTML,/>Agendar visita por WhatsApp<\/a>/);
+  assert.match(decodeURIComponent(r.content.innerHTML),/quiero agendar una visita para Terreno/);
+
   r=await run({detail:true, missing:true});
   assert.match(r.content.innerHTML,/Publicación no disponible/);
   assert.equal(r.robots.value,'noindex,follow');
@@ -89,3 +102,4 @@ async function run({detail=false, id='42', missing=false, fail=false, unknown=fa
 
   console.log('OK: slugs, singular/plural, land m2 display, bullet formatting, offline attribute notice, JSON-LD offers and XSS escaping.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

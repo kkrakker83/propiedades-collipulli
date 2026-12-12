@@ -350,8 +350,13 @@ def schema_availability(p):
     return 'https://schema.org/InStock'
 
 
+def can_visit(p):
+    return normalized(p.get('estado') or ('vendida' if p.get('disponible') is False else 'disponible')) == 'disponible' and p.get('disponible') is not False
+
+
 def contact(p):
-    return 'https://wa.me/56989296908?text=' + quote('Hola, quiero consultar por ' + name(p) + '. ' + ORIGIN + path(p))
+    action = 'agendar una visita para ' if can_visit(p) else 'consultar por '
+    return 'https://wa.me/56989296908?text=' + quote('Hola, quiero ' + action + name(p) + '. ' + ORIGIN + path(p))
 
 
 def images(p):
@@ -384,7 +389,7 @@ def card(p):
         f'<p class="text-2xl font-black text-blue-900 mt-auto">{esc(p.get("precio", "Consultar"))}</p>'
         f'<div class="flex flex-wrap gap-3 mt-4">'
         f'<a class="bg-blue-900 text-white px-4 py-2 rounded-lg font-bold" href="{path(p)}">Ver ficha</a>'
-        f'<a class="bg-green-700 text-white px-4 py-2 rounded-lg font-bold" href="{contact(p)}" target="_blank" rel="noopener noreferrer">Consultar</a>'
+        f'<a class="bg-green-700 text-white px-4 py-2 rounded-lg font-bold" href="{contact(p)}" target="_blank" rel="noopener noreferrer">{"Agendar visita" if can_visit(p) else "Consultar disponibilidad"}</a>'
         f'</div></div></article>'
     )
 
@@ -559,7 +564,7 @@ for p in properties:
         f'<p class="text-gray-700 mb-3">{esc(p.get("ubicacion"))}</p>'
         f'<p class="text-3xl font-bold text-blue-900 mb-3">{esc(p.get("precio", "Consultar"))}</p>'
         f'<p class="mb-6">{esc(specs_visible)}</p>'
-        f'<a class="inline-block bg-green-700 text-white px-5 py-3 rounded-xl font-bold mb-6" href="{contact(p)}" target="_blank" rel="noopener noreferrer">Consultar disponibilidad por WhatsApp</a>'
+        f'<a class="inline-block bg-green-700 text-white px-5 py-3 rounded-xl font-bold mb-6" href="{contact(p)}" target="_blank" rel="noopener noreferrer">{"Agendar visita por WhatsApp" if can_visit(p) else "Consultar disponibilidad por WhatsApp"}</a>'
         f'{map_section(map_info)}'
         f'<div class="grid md:grid-cols-2 gap-4 mb-8">{gallery}</div>'
         f'<h2 class="text-2xl font-bold text-blue-900 mb-4">Características de la propiedad</h2>'
@@ -623,3 +628,4 @@ urls = [ORIGIN + ('/' if f.name == 'index.html' else '/' + f.name) for f in sort
 xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>' + esc(url) + '</loc></url>\n' for url in urls) + '</urlset>\n'
 (ROOT / 'sitemap.xml').write_text(xml, encoding='utf-8')
 print(f'Generated {len(properties)} property pages + {len(properties)} redirect stubs; sitemap contains {len(urls)} URLs.')
+
