@@ -78,11 +78,7 @@ config_data = {
 if webp_files:
     config_data['webp'] = webp_files
 
-config = (
-    '<script type="application/json" id="catalog-config">'
-    + dump(config_data)
-    + '</script><script src="/assets/catalog.js" defer></script>'
-)
+
 
 
 def path(p):
@@ -372,7 +368,7 @@ def render_picture(url, alt, attrs):
     return img_tag
 
 
-def card(p):
+def card(p, locations):
     img = images(p)
     ubicacion = str(p.get('ubicacion') or '').strip()
     alt = f'{name(p)} — {ubicacion}' if ubicacion else name(p)
@@ -384,7 +380,7 @@ def card(p):
         f'<div class="p-5 flex flex-col flex-grow">'
         f'<p class="text-sm font-bold text-blue-900 mb-2">{esc(p.get("estado", "Consultar").upper())}</p>'
         f'<h3 class="text-xl font-bold text-blue-900 mb-2"><a class="underline decoration-1 underline-offset-4" href="{path(p)}">{esc(name(p))}</a></h3>'
-        f'<p class="text-gray-700 text-sm mb-3">{esc(p.get("ubicacion"))}</p>'
+        f'<p class="text-gray-700 text-sm mb-3">{esc(locations.get(str(p["id"]), p.get("ubicacion")))}</p>'
         f'<p class="text-sm mb-3">{esc(specs_text)}</p>'
         f'<p class="text-2xl font-black text-blue-900 mt-auto">{esc(p.get("precio", "Consultar"))}</p>'
         f'<div class="flex flex-wrap gap-3 mt-4">'
@@ -395,12 +391,15 @@ def card(p):
 
 
 def catalog(rows, filter_name=''):
+    locations = {'1794522377104': 'Parcelas a cerca de 1 km del límite urbano de Collipulli, camino a San Andrés'} if filter_name == 'collipulli' else {}
+    page_config = {**config_data, 'cardLocations': locations} if locations else config_data
     return (
         f'<p id="catalog-status" class="catalog-status" role="status" data-nosnippet>Publicaciones consultadas el {today}. Confirma precio y disponibilidad directamente.</p>'
         f'<div id="propiedades-container" data-filter="{filter_name}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">'
-        + ''.join(card(p) for p in rows)
+        + ''.join(card(p, locations) for p in rows)
         + '</div>'
-        + config
+        + '<script type="application/json" id="catalog-config">' + dump(page_config)
+        + '</script><script src="/assets/catalog.js" defer></script>'
     )
 
 

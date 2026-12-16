@@ -206,7 +206,7 @@
     ${pic ? `<a href="${path(p.id)}">${pic}</a>` : ''}
     <div class="p-5 flex flex-col flex-grow"><p class="text-sm font-bold text-blue-900 mb-2">${esc(state(p).toUpperCase())}</p>
     <h3 class="text-xl font-bold text-blue-900 mb-2"><a href="${path(p.id)}" class="underline decoration-1 underline-offset-4">${esc(title(p))}</a></h3>
-    <p class="text-gray-700 text-sm mb-3">${esc(p.ubicacion)}</p><p class="text-sm mb-3">${esc(formatSpecs(p))}</p>
+    <p class="text-gray-700 text-sm mb-3">${esc(config.cardLocations?.[String(p.id)] || p.ubicacion)}</p><p class="text-sm mb-3">${esc(formatSpecs(p))}</p>
     <p class="text-2xl font-black text-blue-900 mt-auto">${esc(p.precio || 'Consultar precio')}</p>
     <div class="flex flex-wrap gap-3 mt-4"><a class="bg-blue-900 text-white px-4 py-2 rounded-lg font-bold" href="${path(p.id)}">Ver ficha</a><a class="bg-green-700 text-white px-4 py-2 rounded-lg font-bold" href="${contact(p)}" target="_blank" rel="noopener noreferrer">${canVisit(p) ? 'Agendar visita' : 'Consultar disponibilidad'}</a></div></div></article>`;
   };
